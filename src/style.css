@@ -12,7 +12,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
 
 .topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.btn-back{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:24px;font-weight:800;color:var(--pri);flex:none;line-height:1}
+.btn-back{width:44px;height:44px;min-width:44px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:24px;font-weight:800;color:var(--pri);flex:none;line-height:1}
 .title{font-size:22px;font-weight:800}
 .sub2{font-size:12px;color:var(--muted);font-weight:600}
 .chip{margin-left:auto;background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.06);flex:none}
@@ -56,6 +56,14 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:none;background:n
 .readpage ruby{ruby-align:center}
 .readpage rt{font-size:10px;color:#7A8CA0;font-weight:600;padding-bottom:2px}
 .readpage p{margin:0 0 14px}
+.readbar{margin-top:14px;text-align:center}
+.readcount{display:inline-block;background:#FFF6E0;color:#8a6d1a;font-size:14px;font-weight:800;border-radius:999px;padding:6px 14px;margin-bottom:4px}
+@media (max-width:768px){
+  .readwrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .readbar{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;padding:8px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -6px 20px rgba(0,0,0,.12);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+  .readbar .btn-main{flex:1;min-width:0;max-width:420px;margin:0;font-size:15px;padding:12px 14px}
+  .readcount{font-size:13px;margin:0;padding:5px 11px;white-space:nowrap}
+}
 .src-tag{display:inline-block;background:#EAF3FF;color:var(--pri2);border-radius:999px;font-size:12px;font-weight:800;padding:3px 10px;margin-right:8px;vertical-align:middle;text-indent:0}
 
 /* 精读点认 */

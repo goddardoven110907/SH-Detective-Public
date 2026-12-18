@@ -386,12 +386,13 @@ function sameArgs(a,b){
   return String(a)===String(b);
 }
 function show(fn,args,push){
+  if(RD&&RD.timer){ clearInterval(RD.timer); RD.timer=null; }
   var a=(args===undefined)?null:args;
   /* 重复点同一本书/同一课：不把同页面叠两层，否则「返回」要连点 N 次、看着像卡住 */
   if(push!==false && view && !(view.fn===fn && sameArgs(view.args,a))) navStack.push({fn:view.fn,args:view.args});
   view={fn:fn,args:a}; fn(args); window.scrollTo(0,0);
 }
-function back(){ var p=navStack.pop(); if(p){ view=p; p.fn(p.args); } else show(renderHome,null,false); window.scrollTo(0,0); }
+function back(){ if(RD&&RD.timer){ clearInterval(RD.timer); RD.timer=null; } var p=navStack.pop(); if(p){ view=p; p.fn(p.args); } else show(renderHome,null,false); window.scrollTo(0,0); }
 function topbar(title,sub){
   var Lv=levelFor(prog.xp), T=lvTitle(Lv);
   return '<div class="topbar">'
@@ -460,7 +461,8 @@ function renderHome(){
             +'<span class="sc">▶️</span></button>';
         }).join('')+'</div>'
       :'')
-    +'<div class="foot" style="margin-top:18px"><button data-act="parent" style="text-decoration:underline">家长中心 · 整本导入</button></div>';
+    +'<div class="foot" style="margin-top:18px"><button data-act="parent" style="text-decoration:underline">家长中心 · 整本导入</button></div>'
+    +'<div class="foot" style="margin-top:6px;font-size:11px;line-height:1.7">内置读物许可：StoryWeaver（CC-BY 4.0，Pratham Books）· Cloze-RC（CC-BY-SA 4.0，ymcui/Chinese-Cloze-RC）· 伊索寓言（林纾译本，公有领域）<br>拼音与复习组件：pinyin-pro（MIT）· ts-fsrs（MIT）· 应用代码：MIT</div>';
 }
 
 /* ============ 书页（整本书的章节列表） ============ */
@@ -511,19 +513,25 @@ function renderStory(id){
 var RD=null;
 function renderRead(id){
   var s=storyById(id); if(!s){ back(); return; }
-  RD={id:id, t0:Date.now(), scrolled:false, pyOn:false};
+  RD={id:id, t0:Date.now(), scrolled:false, pyOn:false, timer:null};
   app.innerHTML = topbar('① 通读全文 · '+esc(s.title),'读完后点下面的按钮')
+    +'<div class="readwrap">'
     +'<div class="scene">'+storyEmoji(s)+'</div>'
     +'<button class="btn-ghost" id="pybtn" data-act="read-py" data-k="'+id+'" style="display:block;margin:8px auto 0">🔤 难字注音</button>'
     +'<div class="readpage" id="readpage">'
     +s.text.map(function(p,i){ return '<p>'+esc(p)+'</p>'; }).join('')
     +'</div>'
-    +'<button class="btn-main" id="rdone" data-act="read-done" data-k="'+id+'" disabled>我读完了（至少读 25 秒）</button>';
-  setTimeout(function(){
+    +'<div class="readbar"><div class="readcount" id="readcount">还要读 25 秒</div>'
+    +'<button class="btn-main" id="rdone" data-act="read-done" data-k="'+id+'" disabled>我读完了</button></div>'
+    +'</div>';
+  RD.timer=setInterval(function(){
     if(!RD||RD.id!==id) return;
-    var b=$('#rdone');
-    if(b){ b.disabled=false; b.textContent='✅ 我读完了'; }
-  },25000);
+    var left=Math.max(0,Math.ceil((25000-(Date.now()-RD.t0))/1000));
+    var c=$('#readcount'), b=$('#rdone');
+    if(left>0){ if(c) c.textContent='还要读 '+left+' 秒'; if(b){ b.disabled=true; b.textContent='我读完了'; } }
+    else { if(c) c.textContent='读满 25 秒啦'; if(b){ b.disabled=false; b.textContent='✅ 我读完了'; }
+      if(RD.timer){ clearInterval(RD.timer); RD.timer=null; } }
+  },250);
   window.onscroll=function(){
     if(!RD) return;
     if((window.innerHeight+window.scrollY)>=document.body.scrollHeight-80) RD.scrolled=true;
@@ -1196,7 +1204,7 @@ document.addEventListener('click',function(e){  var el=e.target.closest('[data-a
     case 'book': show(renderBook,k); break;
     case 'book-more': { var bb=bookById(k); if(bb){ bb._show=(bb._show||120)+200; renderBook(k); } break; }
     case 'go': show(GO[k],el.dataset.s); break;
-    case 'read-done': advance(k,'read'); break;
+    case 'read-done': if(RD&&RD.timer){ clearInterval(RD.timer); RD.timer=null; } advance(k,'read'); break;
     case 'read-py': {
       if(!RD) break;
       RD.pyOn=!RD.pyOn;
